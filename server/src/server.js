@@ -36,9 +36,15 @@ app.use("/api/checkout", checkoutRoutes);
 app.use("/api/orders", require("./routes/orders"));
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`libas server listening on port ${PORT}`);
-});
+// When running on Netlify Functions the platform drives each request, so the
+// HTTP listener is only started for the normal Node server (container/dev).
+if (!process.env.NETLIFY) {
+  app.listen(PORT, () => {
+    console.log(`libas server listening on port ${PORT}`);
+  });
+}
+
+module.exports = app;
 
 // Central error handler: multer rejections and anything unexpected come back as JSON.
 app.use((err, _req, res, _next) => {

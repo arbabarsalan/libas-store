@@ -1,0 +1,23 @@
+# LIBAS on Netlify: the Vite client is the static site, the Express API runs
+# as a serverless function, and Postgres comes from DATABASE_URL (Neon).
+[build]
+  command = "cd client && npm ci && npm run build && cd ../server && npm ci && cd .. && cp -r public/. client/dist/"
+  publish = "client/dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
